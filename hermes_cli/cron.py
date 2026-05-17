@@ -163,9 +163,13 @@ def cron_status():
 
 
 def cron_create(args):
+    schedule = getattr(args, "schedule", None) or getattr(args, "schedule_flag", None)
+    if not schedule:
+        print(color("Failed to create job: schedule is required", Colors.RED))
+        return 1
     result = _cron_api(
         action="create",
-        schedule=args.schedule,
+        schedule=schedule,
         prompt=args.prompt,
         name=getattr(args, "name", None),
         deliver=getattr(args, "deliver", None),

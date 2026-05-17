@@ -105,3 +105,50 @@ class TestCronCommandLifecycle:
         assert len(jobs) == 1
         assert jobs[0]["skills"] == ["blogwatcher", "maps"]
         assert jobs[0]["name"] == "Skill combo"
+
+    def test_create_accepts_schedule_flag_alias(self, tmp_cron_dir, capsys):
+        cron_command(
+            Namespace(
+                cron_command="create",
+                schedule=None,
+                schedule_flag="every 30m",
+                prompt="Check recurring setup",
+                name="Flag schedule",
+                deliver=None,
+                repeat=None,
+                skill=None,
+                skills=None,
+                script=None,
+                workdir=None,
+                no_agent=False,
+            )
+        )
+        out = capsys.readouterr().out
+        assert "Created job" in out
+
+        jobs = list_jobs()
+        assert len(jobs) == 1
+        assert jobs[0]["schedule_display"] == "every 30m"
+        assert jobs[0]["prompt"] == "Check recurring setup"
+
+    def test_create_requires_schedule(self, tmp_cron_dir, capsys):
+        rc = cron_command(
+            Namespace(
+                cron_command="create",
+                schedule=None,
+                schedule_flag=None,
+                prompt="No schedule",
+                name=None,
+                deliver=None,
+                repeat=None,
+                skill=None,
+                skills=None,
+                script=None,
+                workdir=None,
+                no_agent=False,
+            )
+        )
+        out = capsys.readouterr().out
+        assert rc == 1
+        assert "schedule is required" in out
+        assert list_jobs() == []

@@ -7423,11 +7423,13 @@ class HermesCLI:
 
         if subcommand in {"add", "create"}:
             positionals = opts["positionals"]
-            if not positionals:
+            if not positionals and not opts["schedule"]:
                 print("(._.) Usage: /cron add <schedule> <prompt>")
+                print('      or: /cron add --schedule "every 2h" --prompt "Check server status"')
                 return
             schedule = opts["schedule"] or positionals[0]
-            prompt = opts["prompt"] or " ".join(positionals[1:])
+            prompt_positionals = positionals if opts["schedule"] else positionals[1:]
+            prompt = opts["prompt"] or " ".join(prompt_positionals)
             skills = _normalize_skills(opts["skills"])
             if not prompt and not skills:
                 print("(._.) Please provide a prompt or at least one skill")
